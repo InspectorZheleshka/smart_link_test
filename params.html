@@ -55,7 +55,7 @@
   <script>
     (() => {
       const uid = new URLSearchParams(window.location.search).get("uid");
-      const APP = uid ? "mosid://consents/draft/approve?uid=${encodeURIComponent(uid)}" : "mosid://consents/draft/approve?uid=\"\"";
+      const APP = uid ? `mosid://consents/draft/approve?uid=${encodeURIComponent(uid)}` : "mosid://consents/draft/approve?uid=\"\"";
       //const APP = "mosid://consents/draft/approve?uid={id}";
       const IOS_STORE = "https://apps.apple.com/ru/app/%D0%BC%D0%BE%D0%B9-id/id1626803709";
       const RUSTORE = "https://apps.rustore.ru/app/ru.mos.myid";
