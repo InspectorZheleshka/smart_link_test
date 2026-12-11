@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow,noarchive" />
+  <title>Мой id</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #222;
+      background: #f6f6f6;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    p {
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
+    .spin {
+      width: 22px;
+      height: 22px;
+      margin: 0 auto 0.85rem;
+      border: 2px solid #ddd;
+      border-top-color: #e30613;
+      border-radius: 50%;
+      animation: rot 0.7s linear infinite;
+    }
+
+    @keyframes rot {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div>
+    <div class="spin" aria-hidden="true"></div>
+    <p>Открываем «Мой id»…</p>
+  </div>
+  <script>
+    (() => {
+      const APP = "mosid://docs/group?type=library_card";
+      const IOS_STORE = "https://apps.apple.com/ru/app/%D0%BC%D0%BE%D0%B9-id/id1626803709";
+      const RUSTORE = "https://apps.rustore.ru/app/ru.mos.myid";
+      const APP_GALLERY = "https://appgallery.huawei.com/app/C107096425";
+
+      const ua = navigator.userAgent || "";
+
+      function huaweiFromUa(s) {
+        return /Huawei|Honor|Harmony|HMSCore|HuaweiBrowser|OpenHarmony|HUAWEI|HONOR|HMS/i.test(s);
+      }
+
+      async function detectHuawei() {
+        if (huaweiFromUa(ua)) return true;
+        const brands = navigator.userAgentData && navigator.userAgentData.brands;
+        if (brands && brands.some((b) => /huawei|honor/i.test(b.brand || ""))) return true;
+        if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+          try {
+            const hi = await navigator.userAgentData.getHighEntropyValues(["model", "platform", "platformVersion"]);
+            const blob = [hi.model, hi.platform, hi.platformVersion].join(" ");
+            if (huaweiFromUa(blob)) return true;
+          } catch (e) { }
+        }
+        return false;
+      }
+
+      function openAppThenStore(appUrl, storeUrl) {
+        let left = false;
+        let done = false;
+        let hasFocus = true;
+
+        const goStore = () => {
+          if (done || left) return;
+          done = true;
+          location.replace(storeUrl);
+        };
+        const markLeft = () => {
+          left = true;
+          done = true;
+        };
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden || document.visibilityState === "hidden") markLeft();
+        });
+        window.addEventListener("pagehide", markLeft);
+
+        const isIOS = /iPhone|iPad|iPod/i.test(ua);
+        if (isIOS) {
+          window.addEventListener("blur", () => { hasFocus = false; });
+          window.addEventListener("focus", () => {
+            if (left) {
+              hasFocus = true;
+              return;
+            }
+            if (!hasFocus) {
+              setTimeout(() => {
+                if (!left && !document.hidden) goStore();
+              }, 1000);
+            }
+            hasFocus = true;
+          });
+          setTimeout(() => {
+            if (done || left) return;
+            if (hasFocus && !document.hidden) goStore();
+          }, 2500);
+        } else {
+          setTimeout(() => {
+            if (!left && !document.hidden) goStore();
+          }, 2800);
+        }
+
+        location.href = appUrl;
+      }
+
+      (async () => {
+        const isIOS = /iPhone|iPad|iPod/i.test(ua);
+        const isAndroid = /Android/i.test(ua);
+        const isHuawei = isAndroid ? await detectHuawei() : false;
+
+        if (isIOS) {
+          openAppThenStore(APP, IOS_STORE);
+          return;
+        }
+        if (isAndroid) {
+          openAppThenStore(APP, isHuawei ? APP_GALLERY : RUSTORE);
+          return;
+        }
+        location.replace(RUSTORE);
+      })();
+    })();
+  </script>
+</body>
+
+</html>
