@@ -55,7 +55,7 @@
   <script>
     (() => {
       const uid = new URLSearchParams(window.location.search).get("uid");
-      const APP = uid ? "mosid://consents/draft/approve?uid=${encodeURIComponent(uid)}" : null;
+      const APP = uid ? "mosid://consents/draft/approve?uid=${encodeURIComponent(uid)}" : "mosid://consents/draft/approve?uid=\"\"";
       //const APP = "mosid://consents/draft/approve?uid={id}";
       const IOS_STORE = "https://apps.apple.com/ru/app/%D0%BC%D0%BE%D0%B9-id/id1626803709";
       const RUSTORE = "https://apps.rustore.ru/app/ru.mos.myid";
@@ -133,19 +133,6 @@
         const isIOS = /iPhone|iPad|iPod/i.test(ua);
         const isAndroid = /Android/i.test(ua);
         const isHuawei = isAndroid ? await detectHuawei() : false;
-
-        if (!uid) {
-          let storeUrl = RUSTORE;
-
-          if (isIOS) {
-            storeUrl = IOS_STORE;
-          } else if (isHuawei) {
-            storeUrl = APP_GALLERY;
-          }
-
-          location.replace(storeUrl);
-          return;
-        }
 
         if (isIOS) {
           openAppThenStore(APP, IOS_STORE);
